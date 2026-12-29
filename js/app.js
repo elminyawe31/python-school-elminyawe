@@ -234,7 +234,7 @@
     var main = document.getElementById("main");
     main.scrollTop = 0;
     window.scrollTo(0, 0);
-    PyRun.stop(); // أي تشغيل شغال يقف عند تغيير الصفحة
+    PyRun.softStop(); // خفيف: بايثون المحمّلة بتفضل حية بين الصفحات
     var path = hash.replace(/^#\/?/, "");
     var seg = path.split(/[\/?]/);
     var page = window.PAGES[seg[0]] || window.PAGES["home"];

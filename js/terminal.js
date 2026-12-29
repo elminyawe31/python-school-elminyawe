@@ -6,6 +6,7 @@
   var worker = null;
   var activeTerm = null;   // التيرمينال المرتبط بالتشغيل الحالي
   var running = false;
+  var booting = false;    // بايثون لسه بتتحمّل — مفيش مهلة زمنية وقت التحميل
   var waitingInput = null; // {id, term}
   var watchdog = null;
   var WATCH_MS = 20000;
@@ -65,7 +66,6 @@
       case "IndexError":
         out = "فهرس خارج القائمة" + ln + " — العد بيبدأ من 0، فأكبر فهرس = طول القائمة - 1.";
         break;
-      case "ValueError": break;
       case "KeyboardInterrupt":
         out = "اتقطع التنفيذ.";
         break;
@@ -80,18 +80,22 @@
 
   function makeWorker() {
     var w = new Worker("js/py-worker.js", { type: "module" });
+    booting = true; // لحد ما توصل رسالة ready
     w.onmessage = function (e) {
       var d = e.data || {};
       kickWatchdog();
       if (d.type === "loading") {
+        booting = true;
         if (activeTerm) activeTerm.setStatus("loading", t("termLoading"));
       } else if (d.type === "ready") {
+        booting = false;
         if (activeTerm) activeTerm.setStatus("idle", t("termReady"));
       } else if (d.type === "stdout") {
         if (activeTerm) activeTerm.print(d.text, "l-out");
       } else if (d.type === "stderr") {
         if (activeTerm) activeTerm.print(d.text, "l-err");
       } else if (d.type === "input") {
+        if (!activeTerm) { hardStop(); return; } // الصفحة راحت — الإدخال عمره ما هييجي
         waitingInput = { id: d.id, term: activeTerm };
         stopWatchdog();
         if (activeTerm) {
@@ -118,7 +122,7 @@
       }
     };
     w.onerror = function (e) {
-      running = false; stopWatchdog();
+      running = false; booting = false; stopWatchdog();
       if (activeTerm) {
         activeTerm.lockInput();
         activeTerm.setStatus("idle", t("termReady"));
@@ -133,7 +137,7 @@
 
   function kickWatchdog() {
     stopWatchdog();
-    if (!running) return;
+    if (!running || booting) return; // وقت تحميل بايثون مفيش مهلة
     watchdog = setTimeout(function () {
       // مهلة: كود شغال وقت طويل من غير أي نبضة
       hardStop();
@@ -151,6 +155,7 @@
   function hardStop() {
     if (worker) { worker.terminate(); worker = null; }
     running = false;
+    booting = false;
     waitingInput = null;
     stopWatchdog();
     if (activeTerm) {
@@ -160,10 +165,20 @@
     }
   }
 
+  /* إيقاف خفيف عند التنقل بين الصفحات: بايثون المحمّلة بتفضل حية */
+  function softStop() {
+    if (waitingInput) { hardStop(); return; } // مستني إدخال على صفحة راحت — لازم إنهاء
+    if (activeTerm) activeTerm.lockInput();
+    activeTerm = null;
+    if (!running) stopWatchdog();
+    /* لو كود شغال: بيكمل في الخلفية ويخلص لوحده — والـ watchdog بيحمي من اللوب اللانهائي */
+  }
+
   /* ---------- واجهة التشغيل العامة ---------- */
   window.PyRun = {
     isRunning: function () { return running; },
-    stop: function () { hardStop(); },
+    stop: function () { if (running) hardStop(); else softStop(); },
+    softStop: function () { softStop(); },
     run: function (term, code) {
       if (!code || !code.trim()) {
         term.print("الكود فاضي — اكتب حاجة الأول 🙂", "l-sys");
@@ -171,14 +186,18 @@
       }
       if (running) {
         if (term === activeTerm) { hardStop(); return; }
-        term.print("في تشغيل شغال في تيرمينال تاني — اوقفه الأول أو استناه يخلص.", "l-sys");
+        term.print(activeTerm
+          ? "في تشغيل شغال في تيرمينال تاني — اوقفه الأول أو استناه يخلص."
+          : "في تشغيل شغال من صفحة فاتت — اضغط ■ لتوقيفه أو استناه يخلص.", "l-sys");
         return;
       }
       activeTerm = term;
       running = true;
       if (!worker) worker = makeWorker();
       term.setRunState(true);
-      term.setStatus("loading", t("termLoading"));
+      /* بايثون محمّلة بالفعل → «شغّال» مش «بتتحمّل» */
+      if (worker && !booting) term.setStatus("running", t("termRunning"));
+      else term.setStatus("loading", t("termLoading"));
       kickWatchdog();
       worker.postMessage({ type: "run", code: code });
     },

@@ -129,7 +129,7 @@
             area.selectionStart = ls; area.selectionEnd = ls + shifted.length;
             render();
           }
-        } else if (e.key === "Enter") {
+        } else if (e.key === "Enter" && !(e.ctrlKey || e.metaKey)) {
           // auto-indent (+4 after colon)
           var v = area.value, s = area.selectionStart;
           var lineStart = v.lastIndexOf("\n", s - 1) + 1;
