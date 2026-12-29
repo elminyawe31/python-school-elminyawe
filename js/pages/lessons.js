@@ -239,7 +239,7 @@
           c.style.setProperty("--i", i);
           c.href = "#/part/" + ax.page;
           c.innerHTML = '<div class="ex-head"><span>' + (i + 1) + ". " + APP.esc(L(ax)) + "</span><span>→</span></div>" +
-            '<div class="ex-note"><b>' + t("gotoQ") + "</b> " + ax.qs.length + " " + t("navBank") + "</div>";
+            '<div class="ex-note"><b>' + t("gotoQ") + ":</b> " + ax.qs.length + " " + t("navBank") + "</div>";
           rg.appendChild(c);
         });
         wrap.appendChild(rg);
@@ -251,7 +251,7 @@
         var exCard = APP.el("div", "ex-card rise");
         var exBody = APP.el("div", "ex-note");
         exBody.setAttribute("dir", "auto");
-        exBody.innerHTML = "<b>" + t("exerciseTitle") + "</b> " + lesson.exercise.ar;
+        exBody.innerHTML = "<b>" + t("exerciseTitle") + ":</b> " + lesson.exercise.ar;
         exCard.appendChild(exBody);
         wrap.appendChild(exCard);
       }

@@ -252,7 +252,7 @@
             var fb = APP.el("div", "q-feedback no show");
             fb.innerHTML = '<div class="qf-title">✓ ' + t("correct") + ":</div>" +
               "<div>" + (item.type === "m" ? item.q.o[item.q.a] : (item.q.a ? "True" : "False")) + "</div>" +
-              '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + "</b> " + APP.esc(item.q.e) + "</div>";
+              '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + ":</b> " + APP.esc(item.q.e) + "</div>";
             card.appendChild(fb);
             wrap.appendChild(card);
           });

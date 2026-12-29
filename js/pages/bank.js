@@ -136,13 +136,13 @@
         feedback.className = "q-feedback no show";
         var why = "";
         if (item.type === "m" && q.fb && q.fb[val]) why = q.fb[val];
-        html = '<div class="qf-title">↺ ' + t("wrongPick") + "</div>" +
+        html = '<div class="qf-title">↺ ' + t("wrongPick") + ":</div>" +
           (why ? "<div>" + why + "</div>" : "") +
-          '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + "</b> " + APP.esc(q.e) + "</div>";
+          '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + ":</b> " + APP.esc(q.e) + "</div>";
         if (q.keyNote) html += '<div style="margin-top:7px;font-size:.88em;color:var(--faint)">ℹ ' + APP.esc(q.e) + "</div>";
       }
       if (isRight) {
-        html += '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + "</b> " + APP.esc(q.e) + "</div>";
+        html += '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + ":</b> " + APP.esc(q.e) + "</div>";
       }
       feedback.innerHTML = html;
       nextBtn.style.display = "";

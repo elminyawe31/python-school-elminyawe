@@ -14,8 +14,8 @@
 
     function delayFor(ch) {
       if ("([{".indexOf(ch) >= 0) return 420;        // وقفة قبل قوس فتح
-      if ")]}".indexOf(ch) >= 0) return 300;        // قوس قفل
-      if "\"'".indexOf(ch) >= 0) return 270;        // تنصيص
+      if (")]}").indexOf(ch) >= 0) return 300;        // قوس قفل
+      if ("\"'".indexOf(ch) >= 0) return 270;        // تنصيص
       if ",;:!".indexOf(ch) >= 0) return 240;       // ترقيم
       if (ch === " ") return 130;
       if (ch === "\n") return 350;
