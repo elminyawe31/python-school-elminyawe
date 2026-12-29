@@ -1,0 +1,142 @@
+/* ============ Web Worker — بايثون حقيقية جوه المتصفح ============
+   - Pyodide مضمّن كأصول نفس الأصل (ممنوع CDN)
+   - إصلاح MIME بتاع .wasm بإعادة تغليف الاستجابة application/wasm
+   - input() تفاعلي حقيقي: AST transform يلف كل نداء input() بـ await
+*/
+"use strict";
+
+const realFetch = fetch.bind(globalThis);
+globalThis.fetch = async function (url, opts) {
+  const res = await realFetch(url, opts);
+  try {
+    if (typeof url === "string" && url.includes("pyodide.asm.wasm")) {
+      const ct = (res.headers && res.headers.get("content-type")) || "";
+      if (!ct.includes("application/wasm")) {
+        return new Response(res.body, {
+          status: res.status,
+          headers: { "Content-Type": "application/wasm" },
+        });
+      }
+    }
+  } catch (e) { /* keep original response */ }
+  return res;
+};
+
+let pyodide = null;
+let loading = null;
+
+function post(msg) { self.postMessage(msg); }
+
+/* إعداد بايثون: input() غير المتزامنة + محوّل AST + المفاتيح */
+const BOOTSTRAP = `
+from js import __pyInput
+
+async def __input_async(prompt=""):
+    r = await __pyInput(str(prompt))
+    return r
+
+def __input_sync(prompt=""):
+    raise RuntimeError("INPUT_LIMIT")
+
+def __use_async_input():
+    global input
+    input = __input_async
+
+def __use_sync_input():
+    global input
+    input = __input_sync
+
+__use_async_input()
+
+import ast
+
+class _Xform(ast.NodeTransformer):
+    def __init__(self):
+        self.fnames = set()
+
+    def visit_FunctionDef(self, node):
+        self.generic_visit(node)
+        self.fnames.add(node.name)
+        return ast.AsyncFunctionDef(
+            name=node.name, args=node.args, body=node.body,
+            decorators=node.decorator_list, returns=node.returns,
+            type_comment=node.type_comment,
+            lineno=node.lineno, col_offset=node.col_offset,
+            end_lineno=node.end_lineno, end_col_offset=node.end_col_offset)
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        if isinstance(node.func, ast.Name):
+            if node.func.id == "input":
+                return ast.Await(value=node)
+            if node.func.id in self.fnames:
+                return ast.Await(value=node)
+        return node
+
+def __transform(code):
+    tree = ast.parse(code)
+    tree = _Xform().visit(tree)
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree)
+`;
+
+async function ensurePy() {
+  if (pyodide) return pyodide;
+  if (loading) return loading;
+  post({ type: "loading" });
+  const mod = await import("../pyodide/pyodide.mjs");
+  pyodide = await mod.loadPyodide({
+    indexURL: new URL("../pyodide/", import.meta.url).href,
+  });
+  pyodide.setStdout({ batched: (s) => post({ type: "stdout", text: s }) });
+  pyodide.setStderr({ batched: (s) => post({ type: "stderr", text: s }) });
+  await pyodide.runPythonAsync(BOOTSTRAP);
+  post({ type: "ready" });
+  return pyodide;
+}
+
+self.__pyInput = function (prompt) {
+  return new Promise((resolve) => {
+    const id = "in" + Math.random().toString(36).slice(2);
+    self.__pendingInput = { id, resolve };
+    post({ type: "input", id, prompt });
+  });
+};
+
+self.onmessage = async function (e) {
+  const data = e.data || {};
+  if (data.type === "run") {
+    post({ type: "busy" });
+    let py;
+    try {
+      py = await ensurePy();
+    } catch (err) {
+      post({ type: "done", error: { raw: String((err && err.message) || err), kind: "LOAD" } });
+      return;
+    }
+    const code = data.code;
+    let source = code;
+    let transformed = false;
+    try {
+      source = await py.runPythonAsync("__transform(" + JSON.stringify(code) + ")");
+      transformed = true;
+    } catch (e) {
+      transformed = false;
+    }
+    try {
+      py.runPython(transformed ? "__use_async_input()" : "__use_sync_input()");
+    } catch (e) { /* ignore */ }
+    try {
+      await py.runPythonAsync(source);
+      post({ type: "done" });
+    } catch (err) {
+      post({ type: "done", error: { raw: String((err && err.message) || err) } });
+    }
+  } else if (data.type === "input") {
+    const p = self.__pendingInput;
+    if (p && p.id === data.id) {
+      self.__pendingInput = null;
+      p.resolve(data.value + "\n");
+    }
+  }
+};
