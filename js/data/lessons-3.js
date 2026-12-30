@@ -93,9 +93,9 @@ window.LESSONS["p5l2"] = {
     { q: { ar: "إيه الناتج؟", en: "Result?" }, code: "print([1, 3, 2].reverse())", opts: ["[2, 3, 1]", "None", "[1, 2, 3]"], answer: 1, expl: { ar: "reverse() بتعدل القائمة في مكانها وترجع None — اطبع القائمة بعد كده.", en: "reverse() mutates in place and returns None — print the list after." } }
   ],
   exercise: {
-    ar: "ابدأ بقائمة فاضية: ضيف Apple و Mango، أدخل Kiwi في النص، شيل Mango، واطبع القائمة وعددها.",
-    en: "Start empty: add Apple and Mango, insert Kiwi in the middle, remove Mango, print list + count.",
-    code: "fruits = []\n# كمّل هنا\n"
+    ar: "قائمة أدوات فيها pen و book: ضيف ruler بالآخر، أدخل bag في الأول، شيل book، واطبع القائمة وطولها.",
+    en: 'Tools list with "pen" and "book": append "ruler", insert "bag" at the front, remove "book", print list + length.',
+    code: 'tools = ["pen", "book"]\n# ضيف ruler، أدخل bag، شيل book، واطبع\n'
   }
 };
 
@@ -203,9 +203,9 @@ window.LESSONS["p6l2"] = {
     { q: { ar: "إيه اللي بيحصل؟", en: "What happens?" }, code: "s = {1, 2}\ns.discard(99)\nprint(s)", opts: ["KeyError", "{1, 2} — ولا حاجة"], answer: 1, expl: { ar: "discard ساكتة حتى لو العنصر مش موجود.", en: "discard stays silent even if missing." } }
   ],
   exercise: {
-    ar: "من قائمة فيها مكرر: اطبع النسخة المنقية، والمشترك مع قائمة تانية بـ &، والفرق بينهم بـ -.",
-    en: "From a list with duplicates: print the deduped version, the & with another list, and the - difference.",
-    code: "nums = [1, 2, 2, 3, 4, 4]\nother = [3, 4, 5]\n# كمّل هنا\n"
+    ar: "قايمة أصحابك فيها تكرار: Ali و Sara و Ali و Omar — وأصحاب أخوك: Sara و Nada و Omar. مين المشترك بينكم؟ ومين صاحبك إنت بس؟",
+    en: 'Your friends list has a duplicate: Ali, Sara, Ali, Omar — your brother\'s friends: Sara, Nada, Omar. Who\'s mutual? Who\'s only yours?',
+    code: 'mine = ["Ali", "Sara", "Ali", "Omar"]\nbro = ["Sara", "Nada", "Omar"]\n# المشترك (&) واللي عندك بس (-)\n'
   }
 };
 
@@ -224,9 +224,9 @@ window.LESSONS["p7l1"] = {
   },
   selftest: [],
   exercise: {
-    ar: "جرّب كود القبول: a = 5 ثم if 5 >= 5: print(\"work\") — لازم يطبع work.",
-    en: 'The acceptance code: a = 5 then if 5 >= 5: print("work") — it must print work.',
-    code: 'a = 5\nif 5 >= 5:\n    print("work")\n# ✅ لو طبع work فانت جاهز\n'
+    ar: "تحدٍّ ختامي بيجمع الحلقات والشروط: من 1 لـ 20 — المتقسم على 3 اطبع Fizz، وعلى 5 Buzz، وعلى الاتنين FizzBuzz، وغير كده اطبع العدد نفسه.",
+    en: "A final challenge mixing loops and conditionals: 1 to 20 — multiples of 3 print Fizz, of 5 Buzz, of both FizzBuzz, else the number itself.",
+    code: "for i in range(1, 21):\n    # شرطك هنا\n    print(i)\n"
   },
   reviewAxes: [
     { ar: "الطباعة والإدخال والمتغيرات والأنواع", en: "Printing, input, variables, types", page: "p2", qs: [1, 2, 3, 4, 7, 8, 9, 97, 98, 99, 100] },

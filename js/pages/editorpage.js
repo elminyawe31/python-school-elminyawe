@@ -71,7 +71,7 @@
         { label: 'input() ✓', code: 'name = input("Enter your name: ")\nprint("Hello,", name)\n\nn = int(input("Squares up to: "))\ni = 1\nwhile i <= n:\n    print(i, "->", i ** 2)\n    i += 1\n' },
         { label: "work ✓", code: 'a = 5\nif 5 >= 5:\n    print("work")\n' },
         { label: "range", code: "for i in range(1, 10, 2):\n    print(i ** 2)\n" },
-        { label: "lists", code: 'fruits = ["Apple", "Kiwi", "Mango"]\nfruits.insert(1, "Plum")\nfruits.remove("Kiwi")\nprint(fruits, len(fruits))\n' },
+        { label: "lists", code: 'tools = ["pen", "book", "bag"]\ntools.insert(1, "ruler")\ntools.remove("book")\nprint(tools, len(tools))\n' },
         { label: "sets", code: "nums = [1, 2, 2, 3, 1]\nprint(set(nums))\nprint({1, 2} | {2, 3})\n" }
       ].forEach(function (s) {
         var b = APP.el("button", "filter-chip", s.label);
