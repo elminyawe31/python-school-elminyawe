@@ -138,9 +138,9 @@ window.LESSONS["p2l1"] = {
     { q: { ar: "إيه اللي جوه my_var؟", en: "What is my_var?" }, code: "my_var = 5\nmy_var = my_var + 3\nprint(my_var)", opts: ["5", "3", "8", "53"], answer: 2, expl: { ar: "بيقرأ القيمة القديمة (5)، بيضيف 3، ويرجع يخزن 8.", en: "Reads the old value (5), adds 3, stores 8." } }
   ],
   exercise: {
-    ar: "اعمل محفظة: رصيد 500، ضيف مرتب 200، اطرح غدا 150، وبعدين ضاعف الباقي — واطبع الناتج.",
-    en: "Wallet: balance 500, add salary 200, subtract lunch 150, then double the rest — print it.",
-    code: "balance = 500\n# كمّل هنا واطبع الناتج\n"
+    ar: "متغيرين: x فيه 5 و y فيه 10 — بدّل قيمتهم من غير ما تكتب 5 أو 10 من جديد، واطبعهم بعد التبديل.",
+    en: "Two variables: x = 5 and y = 10 — swap their values without writing 5 or 10 again, then print them.",
+    code: "x = 5\ny = 10\n# بدّل القيم هنا واطبع x و y\n"
   }
 };
 
@@ -187,9 +187,9 @@ window.LESSONS["p2l2"] = {
     { q: { ar: "إيه الناتج؟", en: "Result?" }, code: "x = '2.5'\ny = '2.75'\nprint(x + y)", opts: ["5.25", "2.52.75", "Error"], answer: 1, expl: { ar: "نص + نص = دمج: '2.52.75'. عايز الجمع؟ حوّل بـ float() الأول.", en: "str + str joins: '2.52.75'. Want math? float() first." } }
   ],
   exercise: {
-    ar: "خزّن \"25\" كنص، اطبع نوعه، حوّله لرقم، ضيف 5، واطبع الناتج ونوعه الجديد.",
-    en: 'Store "25" as text, print its type, convert to a number, add 5, print result + new type.',
-    code: 'value = "25"\n# اطبع النوع، حوّل، ضيف 5، واطبع الناتج والنوع الجديد\n'
+    ar: "أربع قيم: 42 و 4.2 و \"42\" و True — اطبع نوع كل واحدة في سطر، وبعدين اطبع ناتج int(\"42\") + 8.",
+    en: 'Four values: 42, 4.2, "42", True — print each one\'s type on its own line, then print int("42") + 8.',
+    code: "a = 42\nb = 4.2\nc = \"42\"\nd = True\n# اطبع نوع كل قيمة\n# وبعدين: int(\"42\") + 8\n"
   }
 };
 
@@ -236,9 +236,9 @@ window.LESSONS["p2l3"] = {
     { q: { ar: "input() بترجع نوع إيه؟", en: "What type does input() return?" }, code: 'x = input("Num: ")  # 5', opts: ["int", "float", "str", "bool"], answer: 2, expl: { ar: "دايمًا نص str — حتى لو كتبت رقم. حوّل بنفسك.", en: "Always str — even digits. Convert yourself." } }
   ],
   exercise: {
-    ar: "اطلب من المستخدم رقم واطبع ضعفه، وبعدها مكعّبه (**).",
-    en: "Ask the user for a number and print its double, then its cube (**).",
-    code: "num = int(input(\"Enter a number: \"))\n# اطبع الضعف والمكعب\n"
+    ar: "اطلب عدد ثواني واطبعه بالشكل دقائق:ثواني — مثلًا 125 تبقى 2:5 (استخدم // و %).",
+    en: 'Ask for seconds and print them as minutes:seconds — e.g. 125 becomes 2:5 (use // and %).',
+    code: "total = int(input(\"Seconds: \"))\n# الدقائق = ؟ والثواني المتبقية = ؟\n"
   }
 };
 
