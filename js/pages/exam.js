@@ -96,9 +96,14 @@
         grid.style.margin = "12px 0";
         state.list.forEach(function (item, idx) {
           var cell = APP.el("button", "num-cell" +
-            (state.answers[idx] != null ? " done-right" : "") +
             (state.marks[idx] ? " starred" : "") +
             (idx === state.i ? " current" : ""));
+          /* مُجابة = أزرق معلوماتي محايد (مش أخضر «صح» — الامتحان من غير تصحيح فوري) */
+          if (state.answers[idx] != null) {
+            cell.style.background = "color-mix(in srgb, var(--info) 12%, transparent)";
+            cell.style.color = "var(--info)";
+            cell.style.borderColor = "color-mix(in srgb, var(--info) 35%, transparent)";
+          }
           cell.type = "button";
           cell.textContent = idx + 1;
           cell.addEventListener("click", function () { state.i = idx; renderExam(); });
@@ -159,11 +164,11 @@
         card.appendChild(opts);
 
         var nav = APP.el("div", "q-actions");
-        var prev = APP.el("button", "btn btn-ghost btn-sm", "← " + t("prevLesson"));
+        var prev = APP.el("button", "btn btn-ghost btn-sm", "← " + t("prevQ"));
         prev.type = "button";
         prev.disabled = state.i === 0;
         prev.addEventListener("click", function () { if (state.i > 0) { state.i--; renderExam(); } });
-        var next = APP.el("button", "btn btn-primary btn-sm", t("nextLesson") + " →");
+        var next = APP.el("button", "btn btn-primary btn-sm", t("nextQ") + " →");
         next.type = "button";
         next.disabled = state.i === state.list.length - 1;
         next.addEventListener("click", function () { if (state.i < state.list.length - 1) { state.i++; renderExam(); } });
@@ -250,7 +255,7 @@
             qt.innerHTML = item.q.q.replace(/`([^`]+)`/g, '<code class="q-code">$1</code>');
             card.appendChild(qt);
             var fb = APP.el("div", "q-feedback no show");
-            fb.innerHTML = '<div class="qf-title">✓ ' + t("correct") + ":</div>" +
+            fb.innerHTML = '<div class="qf-title">✓ ' + t("correctIs") + ":</div>" +
               "<div>" + (item.type === "m" ? item.q.o[item.q.a] : (item.q.a ? "True" : "False")) + "</div>" +
               '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + ":</b> " + APP.esc(item.q.e) + "</div>";
             card.appendChild(fb);

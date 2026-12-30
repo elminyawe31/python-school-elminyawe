@@ -68,7 +68,8 @@
         c.innerHTML =
           '<span class="lesson-index">' + (idx + 1) + "." + (li + 1) + "</span>" +
           '<div class="lc-body"><h3>' + APP.esc(L(lesson.title)) + "</h3>" +
-          '<div class="lc-sub">' + APP.esc(L(lesson.sub)) + "</div></div>" +
+          '<div class="lc-sub">' + APP.esc(L(lesson.sub)) + "</div>" +
+          '<div class="lc-open" style="color:var(--accent);font-size:12px;font-weight:600;margin-top:6px">' + t("openLesson") + " " + (STATE.lang === "ar" ? "‹" : "›") + "</div></div>" +
           (done ? '<span class="lc-done">' + t("partDone") + "</span>" : "") +
           '<span class="lc-chevron">' + (STATE.lang === "ar" ? "‹" : "›") + "</span>";
         list.appendChild(c);
@@ -238,8 +239,11 @@
           var c = APP.el("a", "ex-card");
           c.style.setProperty("--i", i);
           c.href = "#/part/" + ax.page;
+          var linkedPart = window.PARTS.find(function (pp) { return pp.id === ax.page; });
           c.innerHTML = '<div class="ex-head"><span>' + (i + 1) + ". " + APP.esc(L(ax)) + "</span><span>→</span></div>" +
-            '<div class="ex-note"><b>' + t("gotoQ") + ":</b> " + ax.qs.length + " " + t("navBank") + "</div>";
+            (ax.qs.length
+              ? '<div class="ex-note"><b>' + t("relatedQ") + ":</b> " + ax.qs.length + "</div>"
+              : (linkedPart ? '<div class="ex-note">' + t("fullLesson") + ": " + APP.esc(L({ ar: linkedPart.ar, en: linkedPart.en })) + "</div>" : ""));
           rg.appendChild(c);
         });
         wrap.appendChild(rg);

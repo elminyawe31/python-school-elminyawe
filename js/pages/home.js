@@ -198,7 +198,6 @@
           '<span class="part-num">' + (i + 1) + '<span class="rule-line"></span>' +
           APP.esc(p.ar.split(": ")[0].replace("الجزء ", "P")) + "</span>" +
           "<h3>" + APP.esc(L({ ar: titleAr, en: titleEn })) + "</h3>" +
-          '<div class="part-desc">' + APP.esc(L({ ar: p.descAr, en: p.descEn })) + "</div>" +
           '<div class="part-meta">' + chips + "</div>" +
           '<div class="part-progress"><i style="width:' + pct + '%"></i></div>';
         grid.appendChild(c);

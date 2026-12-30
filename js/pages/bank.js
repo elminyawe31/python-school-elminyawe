@@ -95,7 +95,7 @@
     card.appendChild(feedback);
 
     var actions = APP.el("div", "q-actions");
-    var nextBtn = APP.el("button", "btn btn-primary btn-sm", t("nextLesson") + " →");
+    var nextBtn = APP.el("button", "btn btn-primary btn-sm", t("nextQ") + " →");
     nextBtn.type = "button";
     nextBtn.style.display = "none";
     nextBtn.addEventListener("click", function () { ctx.onNext && ctx.onNext(); });
@@ -139,7 +139,6 @@
         html = '<div class="qf-title">↺ ' + t("wrongPick") + ":</div>" +
           (why ? "<div>" + why + "</div>" : "") +
           '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + ":</b> " + APP.esc(q.e) + "</div>";
-        if (q.keyNote) html += '<div style="margin-top:7px;font-size:.88em;color:var(--faint)">ℹ ' + APP.esc(q.e) + "</div>";
       }
       if (isRight) {
         html += '<div style="margin-top:7px;font-size:.95em"><b>' + t("expl") + ":</b> " + APP.esc(q.e) + "</div>";
@@ -164,6 +163,7 @@
 
   window.PAGES.bank = {
     render: function (root, seg) {
+      if (window._bankKeyCleanup) window._bankKeyCleanup(); // امسح listener قديم قبل ما تضيف جديد
       if (!ALL.length) buildAll();
       var isDaily = seg && seg.length && String(seg[0]).indexOf("daily=1") >= 0;
 
