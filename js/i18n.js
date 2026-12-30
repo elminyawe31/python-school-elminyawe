@@ -7,7 +7,7 @@ window.I18N = {
     footerNote: "بايثون بتشتغل جوه متصفحك — مفيش أي بيانات بتطلع من جهازك.",
     // nav
     navHome: "الرئيسية", navLessons: "الأجزاء", navBank: "بنك الأسئلة",
-    navExam: "الامتحان", navEditor: "المحرر", navPractice: "التدريب",
+    navExam: "الامتحان", navSheet: "بابل شيت", navEditor: "المحرر", navPractice: "التدريب",
     navTraps: "الفخاخ", navRef: "المرجع",
     // home
     kicker: "الموقع الشخصي لمذاكرة بايثون",
@@ -90,6 +90,19 @@ window.I18N = {
     hint: "تلميح",
     runStarter: "شغّل الكود",
     resetCode: "من الأول",
+    // بابل شيت
+    sheetTitle: "امتحان البابل شيت",
+    sheetSub: "200 سؤال بأسلوب ورقة الإجابة — ظلّل إجابتك وشوف التصحيح فوريًا مع قاعدة الشرح، ومعاك ورقة مسودة بالقلم.",
+    pen: "قلم", eraser: "أستيكة", clearAll: "امسح الكل",
+    sheetRestart: "ابدأ من الأول", sheetArm: "اضغط تاني للتأكيد",
+    sheetWrongTitle: "غلط. الصح:",
+    sheetCta: "نمط البابل شيت — 200 سؤال بورقة إجابة",
+    // قارئ PDF
+    readerTitle: "قارئ PDF",
+    pdfLoading: "بيفتح الملف…",
+    pdfError: "مش قادر يفتح الملف — جرّب تنزيله من الزر.",
+    readNow: "اقرأ في الموقع", downloadFile: "تنزيل الملف",
+    zoomIn: "تكبير", zoomOut: "تصغير",
     // traps
     trapsTitle: "فخاخ الامتحان",
     trapsSub: "أكتر الأفكار اللي بتضيّع درجات — كل فخ مربوط بأسئلته في البنك.",
@@ -135,7 +148,7 @@ window.I18N = {
     lang: "Language",
     footerNote: "Python runs inside your browser — no data ever leaves your device.",
     navHome: "Home", navLessons: "Parts", navBank: "Question bank",
-    navExam: "Mock exam", navEditor: "Editor", navPractice: "Practice",
+    navExam: "Mock exam", navSheet: "Bubble sheet", navEditor: "Editor", navPractice: "Practice",
     navTraps: "Traps", navRef: "Reference",
     kicker: "My personal Python revision site",
     hero1: "Learn Python",
@@ -212,6 +225,19 @@ window.I18N = {
     hint: "Hint",
     runStarter: "Run the code",
     resetCode: "Reset",
+    // bubble sheet
+    sheetTitle: "Bubble-sheet exam",
+    sheetSub: "200 questions, answer-sheet style — shade your answer and get instant correction with the rule explained, plus a pen scratch pad.",
+    pen: "Pen", eraser: "Eraser", clearAll: "Clear all",
+    sheetRestart: "Start over", sheetArm: "Press again to confirm",
+    sheetWrongTitle: "Wrong. Correct:",
+    sheetCta: "Bubble-sheet mode — 200 questions",
+    // PDF reader
+    readerTitle: "PDF reader",
+    pdfLoading: "Opening the file…",
+    pdfError: "Can't open the file — try downloading it instead.",
+    readNow: "Read in-site", downloadFile: "Download file",
+    zoomIn: "Zoom in", zoomOut: "Zoom out",
     trapsTitle: "Exam traps",
     trapsSub: "The biggest mark-losers — each trap linked to its bank questions.",
     reveal: "Reveal trap", hide: "Hide",
