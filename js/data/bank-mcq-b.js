@@ -1,4 +1,4 @@
-/* ============ بنك MCQ — تتمة (65-100) ============ */
+/* ============ بنك الأسئلة — MCQ تتمة (65-100) ============ */
 window.BANK = window.BANK || { mcq: [], tf: [] };
 
 (function (B) {
@@ -23,10 +23,18 @@ window.BANK = window.BANK || { mcq: [], tf: [] };
       o: ["1,2,3", "1,4,9", "1,4,9,16", "0,1,4"], a: 1,
       fb: ["دي قيم x نفسها مش مربعاتها", "", "الـ 4 نفسها مش بتطبع — لما x بتبقى 4 الشرط بيقف", "العد بدأ من 1 مش من 0"],
       e: "x = 1,2,3 → مربعاتها 1, 4, 9" },
+    { n: 70, q: "What does a `while x < 4` loop do when x starts at 1 and is increased by 1 each time?", ar: "إيه اللي بيحصل في لوب while x < 4 لما x تبدأ 1 وتزيد 1 كل مرة؟",
+      o: ["Runs once", "Runs three times", "Runs four times", "Never runs"], a: 1,
+      fb: ["بتعدّ أكتر من مرة واحدة", "", "لما x توصل 4 الشرط يبقى غلط قبل الدخول — مش 4 مرات", "الشرط صح من الأول فاللوب بتبتدي"],
+      e: "القيم 1، 2، 3 بس (لما x=4 الشرط يبقى غلط) → تلات مرات" },
     { n: 71, q: "Where is the `else` clause in a `while ... else` structure executed?", ar: "إمتى بتتنفذ else بتاعة while ... else؟",
       o: ["Whenever the loop starts", "When the loop ends normally without break", "Only when break runs", "Before the loop"], a: 1,
       fb: ["أول ما تبدأ؟ لأ خالص", "", "العكس تمامًا — break هو اللي بمنعها", "else بتيجي بعد الحلقة مش قبلها"],
       e: "else بتاعة الحلقة بتشتغل لما تخلص طبيعي من غير break" },
+    { n: 72, q: "If a `break` statement exits a loop, does the loop's `else` clause execute?", ar: "لو break خرجت من اللوب، هل جملة else بتاعة اللوب بتتنفذ؟",
+      o: ["Yes, always", "No", "Only if x is zero", "Only in a for loop"], a: 1,
+      fb: ["ده عكس القاعدة بالظبط", "", "مفيش شرط زي ده", "القاعدة واحدة في for و while"],
+      e: "break بتمنع else بتاعة اللوب — else بتشتغل بس لو اللوب خلصت طبيعي" },
     { n: 73, q: "What is printed by `abs(-10)`?", ar: "إيه اللي بيطبعه abs(-10)؟",
       o: ["-10", "10", "0", "100"], a: 1,
       fb: ["abs بتشيل الإشارة السالبة مش تسيبها", "", "abs(-10) قيمتها بعيدة عن الصفر 10", "مفيش ضرب هنا"],
@@ -35,6 +43,10 @@ window.BANK = window.BANK || { mcq: [], tf: [] };
       o: ["12", "20", "100", "1000"], a: 2,
       fb: ["مش جمع", "مش ضرب", "", "1000 دي pow(10,3)"],
       e: "10 مرفوعة للأس 2: 100" },
+    { n: 75, q: "What is printed by `pow(10,3)`?", ar: "إيه اللي بيطبعه pow(10,3)؟",
+      o: ["30", "100", "1000", "13"], a: 2,
+      fb: ["دي لو كان ضرب 10×3", "دي pow(10,2)", "", "الأس مش بيتدمج مع الرقم"],
+      e: "pow(10,3) = 10 مرفوعة للأس 3 = 1000" },
     { n: 76, q: "What does `round(2.67)` return?", ar: "إيه اللي بترجعه round(2.67)؟",
       o: ["2", "3", "2.6", "2.7"], a: 1,
       fb: ["2.67 أقرب للـ 3 مش للـ 2", "", "round() من غير رقم تاني بترجع صحيح", "2.7 دي round(2.67, 1)"],
@@ -85,7 +97,7 @@ window.BANK = window.BANK || { mcq: [], tf: [] };
       e: "float(3) = 3.0" },
     { n: 88, q: "What is the output of `print(2, 4, 6)`?", ar: "إيه ناتج print(2, 4, 6)؟",
       o: ["246", "2 4 6", "(2,4,6)", "2,4,6"], a: 1,
-      fb: ["الدمج من غير مسافات ده لو كان +", "", "القوس ده شكل tuple مش print", "الفواصل مش بتتطبع — بتتحول لمسافات"],
+      fb: ["الدمج من بدون مسافات ده لو كان +", "", "القوس ده شكل tuple مش print", "الفواصل مش بتتطبع — بتتحول لمسافات"],
       e: "كل فاصلة تتحول لمسافة: 2 4 6" },
     { n: 89, q: "What does `print('A')` before a loop and `print('D')` after it guarantee?", ar: "print('A') قبل حلقة و print('D') بعدها بيضمنوا إيه؟",
       o: ["A and D are printed once each", "A and D repeat each iteration", "Only A prints", "Only D prints"], a: 0,
