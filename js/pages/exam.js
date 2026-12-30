@@ -234,7 +234,7 @@
         acts.style.justifyContent = "center";
         var retake = APP.el("button", "btn btn-primary", t("retake"));
         retake.type = "button";
-        retake.addEventListener("click", function () { window.PAGES.exam.render(root); });
+        retake.addEventListener("click", function () { root.innerHTML = ""; window.PAGES.exam.render(root); });
         var toBank = APP.el("a", "btn btn-ghost", t("navBank") + " · " + t("mistakes"));
         toBank.href = "#/bank";
         acts.appendChild(retake); acts.appendChild(toBank);

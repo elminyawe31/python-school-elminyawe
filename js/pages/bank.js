@@ -171,6 +171,18 @@
       head.innerHTML = "<h1>" + t("bankTitle") + "</h1><p class=\"page-sub\">" + t("bankSub") + "</p>";
       root.appendChild(head);
 
+      /* ملفات PDF الأصلية: البنك + شرح CodeSnap */
+      var pdfRow = APP.el("div", "q-actions rise");
+      pdfRow.style.margin = "0 0 4px";
+      var pdfBank = APP.el("a", "btn btn-ghost btn-sm", "📄 " + t("pdfBank"));
+      pdfBank.href = "files/Python-Question-Bank-200-Questions.pdf";
+      pdfBank.setAttribute("download", "");
+      var pdfLec = APP.el("a", "btn btn-ghost btn-sm", "📄 " + t("pdfLecture"));
+      pdfLec.href = "files/The-Python-Ultimate-Omnitrix.pdf";
+      pdfLec.setAttribute("download", "");
+      pdfRow.appendChild(pdfBank); pdfRow.appendChild(pdfLec);
+      root.appendChild(pdfRow);
+
       /* شريط الإحصائيات الحية */
       var statsRow = APP.el("div", "stats-row rise");
       statsRow.style.margin = "6px 0 14px";
@@ -232,6 +244,7 @@
         APP.confirm(t("resetProgress"), t("resetConfirm"), function () {
           STATE.bank = {}; STATE.examBest = null; STATE.daily = { day: null, score: null };
           saveState();
+          root.innerHTML = ""; /* امسح القديم الأول — من غيرها البنك بيتكرر فوق بعضه */
           window.PAGES.bank.render(root, seg);
           window.scrollTo(0, 0);
         }, t("confirm"), true);
