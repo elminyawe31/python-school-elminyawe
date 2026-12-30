@@ -114,22 +114,35 @@ button { font-family: inherit; }
 
 .main-nav { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; padding-block: 6px; position: relative; }
 .main-nav::-webkit-scrollbar { display: none; }
-/* أوسع من الموبايل: الأقسام بتلف لصفيين بدل ما تتقص بره الشاشة — كلها ظاهرة وقابلة للنقر */
-@media (min-width: 641px) {
-  .header-inner { height: auto; min-height: var(--header-h); padding-block: 8px; }
-  .main-nav { flex-wrap: wrap; overflow-x: visible; }
+/* صف واحد أنيق: سكرول أفقي + أسهم على الطرفين تظهر عند الحاجة + تدرّج يلمّح إن في أقسام بعد */
+.nav-zone { position: relative; flex: 1; min-width: 0; display: flex; }
+.nav-zone::before, .nav-zone::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 46px; z-index: 2;
+  pointer-events: none; opacity: 0; transition: opacity .25s;
 }
-/* الموبايل: صف واحد بيتمسح بالإصبع + تدرّج يلمّح إن في أقسام بعد */
-@media (max-width: 640px) {
-  .main-nav {
-    -webkit-mask-image: linear-gradient(to left, #000 92%, transparent 100%);
-    mask-image: linear-gradient(to left, #000 92%, transparent 100%);
-  }
-  html[dir="ltr"] .main-nav {
-    -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-  }
+.nav-zone::before { inset-inline-start: 0; }
+.nav-zone::after { inset-inline-end: 0; }
+html[dir="rtl"] .nav-zone::before { background: linear-gradient(to left, var(--bg), transparent); }
+html[dir="rtl"] .nav-zone::after { background: linear-gradient(to right, var(--bg), transparent); }
+html[dir="ltr"] .nav-zone::before { background: linear-gradient(to right, var(--bg), transparent); }
+html[dir="ltr"] .nav-zone::after { background: linear-gradient(to left, var(--bg), transparent); }
+.nav-zone.more-start::before { opacity: 1; }
+.nav-zone.more-end::after { opacity: 1; }
+.nav-arrow {
+  position: absolute; top: 50%; margin-top: -16px; z-index: 3;
+  width: 32px; height: 32px; border-radius: 10px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: var(--muted); cursor: pointer; display: grid; place-items: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s, color .2s, border-color .2s;
 }
+.nav-arrow.show { opacity: 1; pointer-events: auto; }
+.nav-arrow:hover { color: var(--text); border-color: var(--line-strong); }
+.nav-arrow svg { width: 15px; height: 15px; }
+.nav-arrow-start { inset-inline-start: 3px; }
+.nav-arrow-end { inset-inline-end: 3px; }
+html[dir="ltr"] .nav-arrow svg { transform: scaleX(-1); }
+@media (max-width: 640px) { .nav-arrow { width: 34px; height: 34px; margin-top: -17px; } }
 .nav-link {
   position: relative; display: inline-flex; align-items: center; gap: 7px;
   padding: 10px 13px; border-radius: 10px; font-size: 14.5px; font-weight: 500;
@@ -734,10 +747,8 @@ html[data-theme="light"] .terminal { border-color: #000; }
   .code-block, .terminal { background: #f4f4f4; color: #111; }
 }
 
-/* ============ سحب شريط التنقل بالماوس (الموبايل/النوافذ الضيقة) ============ */
-@media (max-width: 640px) {
-  .main-nav { cursor: grab; }
-}
+/* ============ شريط التنقل: سحب بالماوس (لما يكون scrollable فعلًا) ============ */
+.main-nav.scrollable { cursor: grab; }
 .main-nav.dragging { cursor: grabbing; }
 .main-nav.dragging .nav-link { pointer-events: none; }
 
@@ -765,8 +776,6 @@ html[data-theme="light"] .terminal { border-color: #000; }
 }
 .sheet-opt.ok .sheet-bub { background: var(--ok); border-color: var(--ok); color: var(--surface); }
 .sheet-opt.no .sheet-bub { background: var(--bad); border-color: var(--bad); color: var(--surface); }
-.scratch-canvas { width: 100%; height: 240px; border: 2px dashed var(--line); border-radius: 10px; touch-action: none; background: var(--surface); display: block; }
-.scratch-card .term-btn.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 @media (max-width: 900px) { .sheet-wrap { grid-template-columns: 1fr; } .sheet-side { position: static; max-height: 40vh; } }
 
 /* ============ قارئ PDF ============ */
