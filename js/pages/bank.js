@@ -171,16 +171,22 @@
       head.innerHTML = "<h1>" + t("bankTitle") + "</h1><p class=\"page-sub\">" + t("bankSub") + "</p>";
       root.appendChild(head);
 
-      /* ملفات PDF الأصلية: البنك + شرح CodeSnap */
+      /* ملفات PDF الأصلية: قارئ جوه الموقع + تنزيل */
       var pdfRow = APP.el("div", "q-actions rise");
       pdfRow.style.margin = "0 0 4px";
-      var pdfBank = APP.el("a", "btn btn-ghost btn-sm", "📄 " + t("pdfBank"));
-      pdfBank.href = "files/Python-Question-Bank-200-Questions.pdf";
-      pdfBank.setAttribute("download", "");
-      var pdfLec = APP.el("a", "btn btn-ghost btn-sm", "📄 " + t("pdfLecture"));
-      pdfLec.href = "files/The-Python-Ultimate-Omnitrix.pdf";
-      pdfLec.setAttribute("download", "");
-      pdfRow.appendChild(pdfBank); pdfRow.appendChild(pdfLec);
+      pdfRow.style.flexWrap = "wrap";
+      var readBank = APP.el("a", "btn btn-primary btn-sm", "📖 " + t("readNow") + " · " + t("pdfBank"));
+      readBank.href = "#/reader/bank";
+      var dlBank = APP.el("a", "btn btn-ghost btn-sm", "⬇ " + t("pdfBank"));
+      dlBank.href = "files/Python-Question-Bank-200-Questions.pdf";
+      dlBank.setAttribute("download", "");
+      var readLec = APP.el("a", "btn btn-ghost btn-sm", "📖 " + t("readNow") + " · " + t("pdfLecture"));
+      readLec.href = "#/reader/omnitrix";
+      var dlLec = APP.el("a", "btn btn-ghost btn-sm", "⬇ " + t("pdfLecture"));
+      dlLec.href = "files/The-Python-Ultimate-Omnitrix.pdf";
+      dlLec.setAttribute("download", "");
+      pdfRow.appendChild(readBank); pdfRow.appendChild(dlBank);
+      pdfRow.appendChild(readLec); pdfRow.appendChild(dlLec);
       root.appendChild(pdfRow);
 
       /* شريط الإحصائيات الحية */
