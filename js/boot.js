@@ -4,7 +4,7 @@
   window.PAGES = window.PAGES || {};
   var errors = [];
 
-  /* فحص بنك الأسئلة: 136 (81 + 55) بدون تكرار وبأرقام صحيحة */
+  /* فحص بنك الأسئلة: 200 (100 + 100) كامل بمفاتيح الـ PDF الرسمية */
   function selfCheck() {
     var B = window.BANK;
     var ids = {};
@@ -26,9 +26,9 @@
       if (typeof q.a !== "boolean") errors.push("T/F إجابة غلط: " + q.n);
       if (!q.e) errors.push("T/F بدون تفسير: " + q.n);
     });
-    if (B.mcq.length !== 81) errors.push("عدد MCQ = " + B.mcq.length + " المفروض 81");
-    if (B.tf.length !== 55) errors.push("عدد T/F = " + B.tf.length + " المفروض 55");
-    if (B.mcq.length + B.tf.length !== 136) errors.push("الإجمالي = " + (B.mcq.length + B.tf.length) + " المفروض 136");
+    if (B.mcq.length !== 100) errors.push("عدد MCQ = " + B.mcq.length + " المفروض 100");
+    if (B.tf.length !== 100) errors.push("عدد T/F = " + B.tf.length + " المفروض 100");
+    if (B.mcq.length + B.tf.length !== 200) errors.push("الإجمالي = " + (B.mcq.length + B.tf.length) + " المفروض 200");
     if (window.LESSON_IDS_ORDER.length !== 16) errors.push("عدد الدروس = " + window.LESSON_IDS_ORDER.length + " المفروض 16");
     var lids = {};
     window.LESSON_IDS_ORDER.forEach(function (lid) {
@@ -65,7 +65,7 @@
   if (rep.errors.length && window.console) {
     console.warn("⚠ فحص البيانات:", rep.errors.join(" | "));
   } else if (window.console) {
-    console.log("✓ بنك الأسئلة: " + rep.counts.total + " (81 MCQ + 55 T/F) — الدروس: " + rep.counts.lessons + " — الفحص الذاتي سليم");
+    console.log("✓ بنك الأسئلة: " + rep.counts.total + " (100 MCQ + 100 T/F) — الدروس: " + rep.counts.lessons + " — الفحص الذاتي سليم");
   }
 
   /* الإقلاع: التطبيق بيبدأ هنا بعد ما كل الصفحات اتعرفت */
