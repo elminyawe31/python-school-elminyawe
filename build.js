@@ -153,7 +153,7 @@ async function main() {
   });
   if (pfCount !== Object.keys(PDFJS_FILES).length) die(`ملفات pdf.js ناقصة: ${pfCount}`);
 
-  /* 4) الخطوط من Google Fonts (URLs مثبّتة بالبصمات) */
+  /* 4) الخطوط من Google Fonts (URLs مثبّتة بالبصمة) */
   let fontCount = 0;
   for (const f of FONTS) {
     const buf = await fetchBuf(f.url);
