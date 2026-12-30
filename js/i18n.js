@@ -92,8 +92,7 @@ window.I18N = {
     resetCode: "من الأول",
     // بابل شيت
     sheetTitle: "امتحان البابل شيت",
-    sheetSub: "200 سؤال بأسلوب ورقة الإجابة — ظلّل إجابتك وشوف التصحيح فوريًا مع قاعدة الشرح، ومعاك ورقة مسودة بالقلم.",
-    pen: "قلم", eraser: "أستيكة", clearAll: "امسح الكل",
+    sheetSub: "200 سؤال بأسلوب ورقة الإجابة — ظلّل إجابتك وشوف التصحيح فوريًا مع قاعدة الشرح.",
     sheetRestart: "ابدأ من الأول", sheetArm: "اضغط تاني للتأكيد",
     sheetWrongTitle: "غلط. الصح:",
     sheetCta: "نمط البابل شيت — 200 سؤال بورقة إجابة",
@@ -227,8 +226,7 @@ window.I18N = {
     resetCode: "Reset",
     // bubble sheet
     sheetTitle: "Bubble-sheet exam",
-    sheetSub: "200 questions, answer-sheet style — shade your answer and get instant correction with the rule explained, plus a pen scratch pad.",
-    pen: "Pen", eraser: "Eraser", clearAll: "Clear all",
+    sheetSub: "200 questions, answer-sheet style — shade your answer and get instant correction with the rule explained.",
     sheetRestart: "Start over", sheetArm: "Press again to confirm",
     sheetWrongTitle: "Wrong. Correct:",
     sheetCta: "Bubble-sheet mode — 200 questions",

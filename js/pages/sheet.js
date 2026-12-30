@@ -1,7 +1,6 @@
 /* ============ امتحان البابل شيت — 200 سؤال بورقة إجابة ============
    من ملف «امتحان Python بابل شيت» الأصلي:
    - دوّر الإجابة (بابل) وبيتم تصحيح فوري مع قاعدة الشرح
-   - ورقة مسودة بقلم وأستيكة لكل سؤال
    - شبكة البابل على جنب: 200 سؤال بحالة كل إجابة
 */
 (function () {
@@ -21,8 +20,6 @@
     render: function (root) {
       var answers = (STATE.sheet && STATE.sheet.a) || {};
       var idx = 0;                 /* 0..199: 0-99 MCQ · 100-199 T/F */
-      var sketches = {};           /* مسودات القلم في الذاكرة (زودناها عن الأصل) */
-      var erasing = false;
 
       function total() { return window.BANK.mcq.length + window.BANK.tf.length; }
       function qAt(i) {
@@ -47,7 +44,7 @@
 
       var wrap = APP.el("div", "sheet-wrap");
 
-      /* ---------- العمود الرئيسي: السؤال + المسودة ---------- */
+      /* ---------- العمود الرئيسي: السؤال ---------- */
       var main = APP.el("div");
       var card = APP.el("div", "q-card sheet-card");
       card.setAttribute("dir", "auto");
@@ -61,23 +58,6 @@
       nx.type = "button";
       nav.appendChild(pv); nav.appendChild(nx);
       main.appendChild(nav);
-
-      /* المسودة */
-      var pad = APP.el("div", "q-card scratch-card");
-      pad.innerHTML = '<div class="bar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>';
-      var padBar = pad.querySelector(".bar");
-      var penBtn = APP.el("button", "term-btn on", "✏️ " + t("pen"));
-      penBtn.type = "button";
-      var erBtn = APP.el("button", "term-btn", "🧽 " + t("eraser"));
-      erBtn.type = "button";
-      var clBtn = APP.el("button", "term-btn", "🗑️ " + t("clearAll"));
-      clBtn.type = "button";
-      padBar.appendChild(penBtn); padBar.appendChild(erBtn); padBar.appendChild(clBtn);
-      var cv = document.createElement("canvas");
-      cv.className = "scratch-canvas";
-      cv.setAttribute("dir", "ltr");
-      pad.appendChild(cv);
-      main.appendChild(pad);
       wrap.appendChild(main);
 
       /* ---------- شبكة البابل ---------- */
@@ -85,62 +65,6 @@
       wrap.appendChild(side);
 
       root.appendChild(wrap);
-
-      /* ---------- الرسم ---------- */
-      var ctx = cv.getContext("2d");
-      var drawing = false, lastPt = null;
-
-      function padSize() {
-        var w = cv.clientWidth || 600;
-        cv.width = Math.max(320, w);
-        cv.height = 240;
-      }
-
-      function tool(v) {
-        erasing = v;
-        erBtn.className = v ? "term-btn on" : "term-btn";
-        penBtn.className = v ? "term-btn" : "term-btn on";
-      }
-      penBtn.addEventListener("click", function () { tool(false); });
-      erBtn.addEventListener("click", function () { tool(true); });
-      clBtn.addEventListener("click", function () { ctx.clearRect(0, 0, cv.width, cv.height); });
-
-      function ptOf(e) {
-        var r = cv.getBoundingClientRect();
-        return [
-          (e.clientX - r.left) * cv.width / r.width,
-          (e.clientY - r.top) * cv.height / r.height
-        ];
-      }
-      function line(a, b) {
-        ctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
-        ctx.strokeStyle = getComputedStyle(document.body).color;
-        ctx.lineWidth = erasing ? 22 : 2.5;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-        ctx.globalCompositeOperation = "source-over";
-      }
-      cv.addEventListener("pointerdown", function (e) {
-        cv.setPointerCapture(e.pointerId);
-        drawing = true; lastPt = ptOf(e); line(lastPt, lastPt);
-      });
-      cv.addEventListener("pointermove", function (e) {
-        if (!drawing) return;
-        var p = ptOf(e); line(lastPt, p); lastPt = p;
-      });
-      cv.addEventListener("pointerup", function () { drawing = false; });
-      cv.addEventListener("pointercancel", function () { drawing = false; });
-
-      function saveSketch() { try { sketches[idx] = cv.toDataURL(); } catch (e) {} }
-      function loadSketch() {
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        var d = sketches[idx];
-        if (d) {
-          var img = new Image(), me = idx;
-          img.onload = function () { if (me === idx) ctx.drawImage(img, 0, 0, cv.width, cv.height); };
-          img.src = d;
-        }
-      }
 
       /* ---------- منطق البابل ---------- */
       function bubbleCls(i, k) {
@@ -158,7 +82,6 @@
           for (var n = 0; n < 100; n++) {
             var i = sec * 100 + n;
             var item = qAt(i);
-            var cls = bubbleCls(i, 0) + bubbleCls(i, 1) + bubbleCls(i, 2) + bubbleCls(i, 3);
             h += '<div class="sheet-row' + (i === idx ? " cur" : "") + '" data-row="' + i + '">' +
               '<span data-go="' + i + '">' + (n + 1) + "</span>" +
               (item.type === "m" ? [0, 1, 2, 3] : [0, 1]).map(function (k) {
@@ -249,11 +172,9 @@
 
       function go(n) {
         if (n < 0 || n >= total() || n === idx) return;
-        saveSketch();
         idx = n;
         drawQuestion();
         drawSheet();
-        loadSketch();
       }
 
       pv.addEventListener("click", function () { go(idx - 1); });
@@ -287,9 +208,8 @@
         answers = {};
         STATE.sheet = { a: {} };
         saveState();
-        sketches = {};
         idx = 0;
-        refreshScore(); drawQuestion(); drawSheet(); loadSketch();
+        refreshScore(); drawQuestion(); drawSheet();
       });
 
       /* كيبورد: أسهم للتنقل و 1-4 للإجابة */
@@ -306,15 +226,9 @@
       }
       document.addEventListener("keydown", onKey);
 
-      padSize();
       refreshScore();
       drawQuestion();
       drawSheet();
-      loadSketch();
-      window.addEventListener("resize", function onRs() {
-        if (!cv.isConnected) { window.removeEventListener("resize", onRs); return; }
-        padSize(); loadSketch();
-      });
     }
   };
 })();
