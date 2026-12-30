@@ -25,6 +25,14 @@ const PYODIDE_FILES = [
 ];
 const WASM_SHA256 = "b7e66a19427a55010ac3367c1b6c64b893f9826f783412945fdf0c3337f3bc94";
 
+/* pdf.js لقارئ الـ PDF (مثبّت بالبصمة زي Pyodide) */
+const PDFJS_TGZ_URL = "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz";
+const PDFJS_TGZ_SHA256 = "7461aefcd27c4ef0dd76f9ca5760f09466eb6b3f934432670c12132e7b3d6faa";
+const PDFJS_FILES = {
+  "package/build/pdf.min.mjs": "pdfjs/pdf.min.mjs",
+  "package/build/pdf.worker.min.mjs": "pdfjs/pdf.worker.min.mjs",
+};
+
 /* خطوط Google Fonts — URLs مثبّتة بالبصمة؛ الخطوط المتغيرة بتتشرك في نفس الملف بين الأوزان */
 const FONTS = [
   { url: "https://fonts.gstatic.com/s/intertight/v9/NGSwv5HMAFg6IuGlBNMjxLsH8ag.woff2",
@@ -132,7 +140,20 @@ async function main() {
   });
   if (pyoCount !== PYODIDE_FILES.length) die(`ملفات Pyodide ناقصة: ${pyoCount}/${PYODIDE_FILES.length}`);
 
-  /* 3) الخطوط من Google Fonts (URLs مثبّتة بالبصمة) */
+  /* 3) pdf.js من npm (مثبّت بالبصمة) — لقارئ الـ PDF */
+  console.log("تحميل pdf.js…");
+  const pfTgz = await fetchBuf(PDFJS_TGZ_URL);
+  if (sha256(pfTgz) !== PDFJS_TGZ_SHA256) die("بصمة حزمة pdf.js مش مطابقة");
+  const pfTar = zlib.gunzipSync(pfTgz);
+  let pfCount = 0;
+  untar(pfTar, DIST, (name) => {
+    const rel = PDFJS_FILES[name];
+    if (rel) pfCount++;
+    return rel || null;
+  });
+  if (pfCount !== Object.keys(PDFJS_FILES).length) die(`ملفات pdf.js ناقصة: ${pfCount}`);
+
+  /* 4) الخطوط من Google Fonts (URLs مثبّتة بالبصمات) */
   let fontCount = 0;
   for (const f of FONTS) {
     const buf = await fetchBuf(f.url);
