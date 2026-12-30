@@ -114,8 +114,13 @@ button { font-family: inherit; }
 
 .main-nav { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; padding-block: 6px; position: relative; }
 .main-nav::-webkit-scrollbar { display: none; }
-/* تلميح بصري إن فيه سكرول أفقي على الشاشات الصغيرة */
-@media (max-width: 900px) {
+/* أوسع من الموبايل: الأقسام بتلف لصفيين بدل ما تتقص بره الشاشة — كلها ظاهرة وقابلة للنقر */
+@media (min-width: 641px) {
+  .header-inner { height: auto; min-height: var(--header-h); padding-block: 8px; }
+  .main-nav { flex-wrap: wrap; overflow-x: visible; }
+}
+/* الموبايل: صف واحد بيتمسح بالإصبع + تدرّج يلمّح إن في أقسام بعد */
+@media (max-width: 640px) {
   .main-nav {
     -webkit-mask-image: linear-gradient(to left, #000 92%, transparent 100%);
     mask-image: linear-gradient(to left, #000 92%, transparent 100%);
@@ -729,8 +734,10 @@ html[data-theme="light"] .terminal { border-color: #000; }
   .code-block, .terminal { background: #f4f4f4; color: #111; }
 }
 
-/* ============ سحب شريط التنقل بالماوس (ديسكتوب) ============ */
-.main-nav { cursor: grab; }
+/* ============ سحب شريط التنقل بالماوس (الموبايل/النوافذ الضيقة) ============ */
+@media (max-width: 640px) {
+  .main-nav { cursor: grab; }
+}
 .main-nav.dragging { cursor: grabbing; }
 .main-nav.dragging .nav-link { pointer-events: none; }
 

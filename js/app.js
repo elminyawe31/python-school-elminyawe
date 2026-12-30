@@ -253,15 +253,16 @@
   }
   window.addEventListener("hashchange", route);
 
-  /* ---------- سحب شريط التنقل بالماوس ----------
-     الشريط scrollable أفقيًا بس السكرول بار مخفي — على الديسكتوب (ويندوز)
-     مفيش طريقة توصل لباقي الأقسام غير السحب بالماوس ده */
+  /* ---------- سحب شريط التنقل بالماوس + العجلة ----------
+     على الشاشات العادية الأقسام بتلف لصفيين (كلها ظاهرة) — السحب ده
+     بس للنوافذ/الموبايل الضيق اللي الشريط لسه scrollable فيها */
   (function initNavDrag() {
     var nav = document.getElementById("mainNav");
     if (!nav) return;
     var down = false, startX = 0, startScroll = 0, moved = false;
     nav.addEventListener("pointerdown", function (e) {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (nav.scrollWidth <= nav.clientWidth) return; /* مفيش حاجة تتسحب — الأقسام ملفوفة ظاهرة */
       down = true; moved = false;
       startX = e.clientX; startScroll = nav.scrollLeft;
       nav.classList.add("dragging");
@@ -269,7 +270,7 @@
     window.addEventListener("pointermove", function (e) {
       if (!down) return;
       var dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) moved = true;
+      if (Math.abs(dx) > 10) moved = true; /* عتبة أعلى: النقرة اللي بتترعش شوية مش تتلتهم بالغلط */
       nav.scrollLeft = startScroll - dx;
     });
     window.addEventListener("pointerup", function () {
@@ -281,6 +282,15 @@
     nav.addEventListener("click", function (e) {
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
+    /* عجلة الماوس فوق الشريط بتحركه أفقيًا (لو فيه سكرول فعلًا) —
+       في RTL الـ scrollLeft بيمشي بالسالب، فاتجاه العجلة بيتقلب */
+    nav.addEventListener("wheel", function (e) {
+      if (nav.scrollWidth <= nav.clientWidth) return;
+      var dir = (document.documentElement.getAttribute("dir") === "ltr") ? 1 : -1;
+      var before = nav.scrollLeft;
+      nav.scrollLeft += dir * (e.deltaY || e.deltaX);
+      if (nav.scrollLeft !== before) e.preventDefault();
+    }, { passive: false });
   })();
 
   /* ---------- تصدير النسخ من كتل الكود (تفويض حدث) ---------- */
