@@ -213,6 +213,7 @@
       a.setAttribute("aria-label", t(item.key));
       nav.appendChild(a);
     });
+    if (window._navEdgesUpdate) window._navEdgesUpdate();
   }
 
   document.getElementById("btnTheme").addEventListener("click", function () {
@@ -253,44 +254,84 @@
   }
   window.addEventListener("hashchange", route);
 
-  /* ---------- سحب شريط التنقل بالماوس + العجلة ----------
-     على الشاشات العادية الأقسام بتلف لصفيين (كلها ظاهرة) — السحب ده
-     بس للنوافذ/الموبايل الضيق اللي الشريط لسه scrollable فيها */
-  (function initNavDrag() {
+  /* ---------- شريط التنقل: أسهم على الطرفين + سحب بالماوس + عجلة ----------
+     صف واحد: لو فيه أقسام مقصوصة بتظهر أسهم صغيرة على الطرفين + تدرّج،
+     والسحب بالماوس مفعّل بس لما يكون فيه سكرول فعلًا وبعتبة 10px
+     عشان نقرة القسم العادية عمرها ما تتلغم بالغلط */
+  (function initNavScroll() {
     var nav = document.getElementById("mainNav");
     if (!nav) return;
+    var zone = nav.parentNode;
+    var aStart = document.getElementById("navArrowStart");
+    var aEnd = document.getElementById("navArrowEnd");
+
+    function maxScroll() { return nav.scrollWidth - nav.clientWidth; }
+    function atStart() { return Math.abs(nav.scrollLeft) < 2; }
+    function atEnd() { return Math.abs(Math.abs(nav.scrollLeft) - maxScroll()) < 2; }
+
+    function update() {
+      var more = maxScroll() > 2;
+      nav.classList.toggle("scrollable", more);
+      if (zone && zone.classList && zone.classList.contains("nav-zone")) {
+        zone.classList.toggle("more-start", more && !atStart());
+        zone.classList.toggle("more-end", more && !atEnd());
+      }
+      if (aStart) aStart.classList.toggle("show", more && !atStart());
+      if (aEnd) aEnd.classList.toggle("show", more && !atEnd());
+    }
+    window._navEdgesUpdate = update;
+
+    function step(towardEnd) {
+      var dir = (document.documentElement.getAttribute("dir") === "ltr") ? 1 : -1;
+      var amount = Math.max(220, nav.clientWidth * 0.8);
+      nav.scrollBy({ left: (towardEnd ? dir : -dir) * amount, behavior: "smooth" });
+    }
+    if (aStart) aStart.addEventListener("click", function () { step(false); });
+    if (aEnd) aEnd.addEventListener("click", function () { step(true); });
+
+    nav.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(update).observe(nav); } catch (e) {}
+    }
+
+    /* سحب بالماوس — بعتبة 10px، والـ dragging class بيتحط بعد أول حركة حقيقية */
     var down = false, startX = 0, startScroll = 0, moved = false;
     nav.addEventListener("pointerdown", function (e) {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
-      if (nav.scrollWidth <= nav.clientWidth) return; /* مفيش حاجة تتسحب — الأقسام ملفوفة ظاهرة */
+      if (maxScroll() <= 2) return;
       down = true; moved = false;
       startX = e.clientX; startScroll = nav.scrollLeft;
-      nav.classList.add("dragging");
     });
     window.addEventListener("pointermove", function (e) {
       if (!down) return;
       var dx = e.clientX - startX;
-      if (Math.abs(dx) > 10) moved = true; /* عتبة أعلى: النقرة اللي بتترعش شوية مش تتلتهم بالغلط */
-      nav.scrollLeft = startScroll - dx;
+      if (Math.abs(dx) > 10) {
+        if (!moved) { moved = true; nav.classList.add("dragging"); }
+        nav.scrollLeft = startScroll - dx;
+      }
     });
     window.addEventListener("pointerup", function () {
       if (!down) return;
       down = false;
       nav.classList.remove("dragging");
+      /* لو سحب فعلي وسيب على فراغ (مفيش click هييجي) — صفّر العتبة بعد لحظة
+         عشان النقرة الجاية مش تتلغم */
+      if (moved) setTimeout(function () { moved = false; }, 60);
     });
-    /* بعد سحب فعلي: إلغاء النقرة اللي جت منه (عشان ميتفتحش قسم وهو بيتسحب) */
     nav.addEventListener("click", function (e) {
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
-    /* عجلة الماوس فوق الشريط بتحركه أفقيًا (لو فيه سكرول فعلًا) —
-       في RTL الـ scrollLeft بيمشي بالسالب، فاتجاه العجلة بيتقلب */
+    /* عجلة الماوس فوق الشريط بتحركه أفقيًا — في RTL الاتجاه معكوس */
     nav.addEventListener("wheel", function (e) {
-      if (nav.scrollWidth <= nav.clientWidth) return;
+      if (maxScroll() <= 2) return;
       var dir = (document.documentElement.getAttribute("dir") === "ltr") ? 1 : -1;
       var before = nav.scrollLeft;
       nav.scrollLeft += dir * (e.deltaY || e.deltaX);
       if (nav.scrollLeft !== before) e.preventDefault();
     }, { passive: false });
+
+    update();
   })();
 
   /* ---------- تصدير النسخ من كتل الكود (تفويض حدث) ---------- */
