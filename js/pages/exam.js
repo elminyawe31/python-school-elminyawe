@@ -44,6 +44,15 @@
         go.addEventListener("click", startExam);
         prep.appendChild(go);
         wrap.appendChild(prep);
+
+        /* نمط بديل: البابل شيت (من ملف الامتحان الأصلي) */
+        var sheetCta = APP.el("a", "btn btn-ghost", "🎯 " + t("sheetCta") + " ←");
+        sheetCta.href = "#/sheet";
+        sheetCta.style.display = "block";
+        sheetCta.style.margin = "10px auto 0";
+        sheetCta.style.width = "fit-content";
+        wrap.appendChild(sheetCta);
+
         root.appendChild(wrap);
       }
 
