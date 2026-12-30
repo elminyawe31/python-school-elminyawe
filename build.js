@@ -64,7 +64,7 @@ const SKIP_FILES = new Set([
   "build.js", "package.json", "package-lock.json", "vercel.json",
   "README.md", ".gitignore", ".DS_Store",
 ]);
-const SKIP_DIRS = new Set(["dist", "node_modules", ".git", ".zcode-site"]);
+const SKIP_DIRS = new Set(["dist", "node_modules", ".git", ".zcode-site", "scripts"]);
 
 /* ---------- أدوات ---------- */
 function sha256(buf) { return crypto.createHash("sha256").update(buf).digest("hex"); }
@@ -153,7 +153,7 @@ async function main() {
   });
   if (pfCount !== Object.keys(PDFJS_FILES).length) die(`ملفات pdf.js ناقصة: ${pfCount}`);
 
-  /* 4) الخطوط من Google Fonts (URLs مثبّتة بالبصمة) */
+  /* 4) الخطوط من Google Fonts (URLs مثبّتة بالبصمات) */
   let fontCount = 0;
   for (const f of FONTS) {
     const buf = await fetchBuf(f.url);
