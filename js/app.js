@@ -266,6 +266,12 @@
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches && !localStorage.getItem(LS)) {
       STATE.theme = "light";
     }
+    /* تخزين دائم: بايثون المحفوظة على جهاز المستخدم مبتتمسش مع ضغط المساحة */
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().then(function () {}, function () {});
+      }
+    } catch (e) { /* مش كل المتصفحات بتدعم — عادي */ }
     applyTheme();
     applyLang();
     route();

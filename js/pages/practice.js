@@ -66,6 +66,7 @@
       loadBtn.addEventListener("click", function () {
         editor.value = ex.starter;
         edWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+        PyRun.run(term, editor.value); /* «شغّل الكود» = تشغيل فعلي، مش مجرد تحميل في المحرر */
         editor.focus();
       });
       actions.appendChild(loadBtn);

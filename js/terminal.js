@@ -89,7 +89,10 @@
         if (activeTerm) activeTerm.setStatus("loading", t("termLoading"));
       } else if (d.type === "ready") {
         booting = false;
-        if (activeTerm) activeTerm.setStatus("idle", t("termReady"));
+        if (activeTerm) {
+          activeTerm.setStatus("idle", t("termReady"));
+          if (d.cached) activeTerm.print("⚡ " + t("readyCached"), "l-sys");
+        }
       } else if (d.type === "stdout") {
         if (activeTerm) activeTerm.print(d.text, "l-out");
       } else if (d.type === "stderr") {
@@ -184,17 +187,14 @@
         term.print("الكود فاضي — اكتب حاجة الأول 🙂", "l-sys");
         return;
       }
-      if (running) {
-        if (term === activeTerm) { hardStop(); return; }
-        term.print(activeTerm
-          ? "في تشغيل شغال في تيرمينال تاني — اوقفه الأول أو استناه يخلص."
-          : "في تشغيل شغال من صفحة فاتت — اضغط ■ لتوقيفه أو استناه يخلص.", "l-sys");
-        return;
-      }
+      /* ضغطة «شغّل» دايمًا بتنتهي بالكود الجديد شغّال — أي تشغيل قديم
+         (نفس التيرمينال أو شغال في الخلفية من صفحة تانية) بيتم استبداله فورًا */
+      if (running) hardStop();
       activeTerm = term;
       running = true;
       if (!worker) worker = makeWorker();
       term.setRunState(true);
+      term.clear(); /* لوج نضيف لكل تشغيل — من غير تراكم القديم */
       /* بايثون محمّلة بالفعل → «شغّال» مش «بتتحمّل» */
       if (worker && !booting) term.setStatus("running", t("termRunning"));
       else term.setStatus("loading", t("termLoading"));
@@ -276,6 +276,7 @@
         return b;
       }
       var stopBtn = addTermBtn("■", t("stop"), "stop", function () { PyRun.stop(); });
+      stopBtn.style.display = "none"; /* بيظهر بس وقت التشغيل — أزرار التحكم بلا معنى قبل كده */
       var copyBtn = addTermBtn("⧉", t("copy"), "", function () {
         var txt = Array.prototype.map.call(body.children, function (l) { return l.textContent; }).join("\n");
         window.APP && window.APP.copy(txt, el);

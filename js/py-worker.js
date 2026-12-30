@@ -1,15 +1,21 @@
 /* ============ Web Worker — بايثون حقيقية جوه المتصفح ============
    - Pyodide مضمّن كأصول نفس الأصل (ممنوع CDN)
+   - تخزين بايثون على جهاز المستخدم (Cache API): أول زيارة بس بتشبك النت،
+     وبعدها كل تشغيل/تحديث/قفل وفتح للمتصفح بييجي من ذاكرة الجهاز فورًا
    - إصلاح MIME بتاع .wasm بإعادة تغليف الاستجابة application/wasm
    - input() تفاعلي حقيقي: AST transform يلف كل نداء input() بـ await
 */
 "use strict";
 
+const PY_CACHE = "pschool-pyodide-0.26.4"; // اسم الإصدار — لو اتغيرت نسخة Pyodide بيتغيّر
+let netFetches = 0; // عدد الملفات اللي اتحمّلت من النت فعليًا في الجلسة دي
+
 const realFetch = fetch.bind(globalThis);
-globalThis.fetch = async function (url, opts) {
-  const res = await realFetch(url, opts);
+
+/* إعادة تغليف MIME بتاع الـ wasm (الاستجابة المخزّنة والجاية من النت نفس المعاملة) */
+function rewrapWasm(res, path) {
   try {
-    if (typeof url === "string" && url.includes("pyodide.asm.wasm")) {
+    if (path && path.indexOf("pyodide.asm.wasm") !== -1) {
       const ct = (res.headers && res.headers.get("content-type")) || "";
       if (!ct.includes("application/wasm")) {
         return new Response(res.body, {
@@ -20,6 +26,40 @@ globalThis.fetch = async function (url, opts) {
     }
   } catch (e) { /* keep original response */ }
   return res;
+}
+
+globalThis.fetch = async function (url, opts) {
+  /* pyodide بينادي fetch بـ URL object أو Request — مش string دايمًا */
+  let raw = null;
+  if (typeof url === "string") raw = url;
+  else if (url instanceof URL) raw = url.href;
+  else if (url && typeof url.url === "string") raw = url.url;
+  let path = "";
+  try {
+    if (raw) {
+      const u = new URL(raw, self.location.href);
+      if (u.origin === self.location.origin && u.pathname.indexOf("/pyodide/") !== -1) {
+        path = u.pathname;
+        if (!opts || !opts.method || String(opts.method).toUpperCase() === "GET") {
+          try {
+            const cache = await caches.open(PY_CACHE);
+            /* من ذاكرة الجهاز؟ يبقى مفيش نت خالص */
+            const hit = await cache.match(u.href);
+            if (hit) return rewrapWasm(hit, path);
+            /* أول مرة: نزّلها من النت وخزّنها على الجهاز */
+            const res = await realFetch(url, opts);
+            if (res && res.status === 200) {
+              netFetches++;
+              try { await cache.put(u.href, res.clone()); } catch (e) { /* التخزين مش متاح */ }
+            }
+            return rewrapWasm(res, path);
+          } catch (e) { /* مفيش Cache API — عادي، شغّل من النت مباشرة */ }
+        }
+      }
+    }
+  } catch (e) { /* URL مش مفهومة — سيبها للـ fetch العادي */ }
+  const res = await realFetch(url, opts);
+  return rewrapWasm(res, path);
 };
 
 let pyodide = null;
@@ -91,7 +131,7 @@ async function ensurePy() {
   pyodide.setStdout({ batched: (s) => post({ type: "stdout", text: s }) });
   pyodide.setStderr({ batched: (s) => post({ type: "stderr", text: s }) });
   await pyodide.runPythonAsync(BOOTSTRAP);
-  post({ type: "ready" });
+  post({ type: "ready", cached: netFetches === 0 }); // صفر شبكة = اتحمّلت كلها من الجهاز
   return pyodide;
 }
 
