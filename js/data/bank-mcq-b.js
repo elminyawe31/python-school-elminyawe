@@ -97,7 +97,7 @@ window.BANK = window.BANK || { mcq: [], tf: [] };
       e: "float(3) = 3.0" },
     { n: 88, q: "What is the output of `print(2, 4, 6)`?", ar: "إيه ناتج print(2, 4, 6)؟",
       o: ["246", "2 4 6", "(2,4,6)", "2,4,6"], a: 1,
-      fb: ["الدمج من بدون مسافات ده لو كان +", "", "القوس ده شكل tuple مش print", "الفواصل مش بتتطبع — بتتحول لمسافات"],
+      fb: ["الدمج من غير مسافات ده لو كان +", "", "القوس ده شكل tuple مش print", "الفواصل مش بتتطبع — بتتحول لمسافات"],
       e: "كل فاصلة تتحول لمسافة: 2 4 6" },
     { n: 89, q: "What does `print('A')` before a loop and `print('D')` after it guarantee?", ar: "print('A') قبل حلقة و print('D') بعدها بيضمنوا إيه؟",
       o: ["A and D are printed once each", "A and D repeat each iteration", "Only A prints", "Only D prints"], a: 0,
