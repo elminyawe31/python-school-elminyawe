@@ -7,6 +7,7 @@
     lessonsDone: {},        // lessonId -> true
     bank: {},                // key (m#|t#) -> {r:0|1, s:starred, pick}
     bankAlwaysTrans: false,
+    sheet: { a: {} },          // بابل شيت: فهرس السؤال -> الخيار المتظلل
     examBest: null,
     codes: [],               // [{name, code, ts}]
     streak: { count: 0, last: null },
@@ -192,6 +193,7 @@
     { href: "#/parts", key: "navLessons", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 7h6M9 11h4"/></svg>' },
     { href: "#/bank", key: "navBank", badge: "200", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/></svg>' },
     { href: "#/exam", key: "navExam", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>' },
+    { href: "#/sheet", key: "navSheet", badge: "200", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h4M8 11h8M8 15h8M8 19h5"/></svg>' },
     { href: "#/editor", key: "navEditor", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7-4-4-7 7-1.5 5.5L12 19z"/><path d="M18 13l-4-4"/></svg>' },
     { href: "#/practice", key: "navPractice", badge: "15", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v13l-6 4v-4H6z"/><path d="M9 9h6M9 12h3"/></svg>' },
     { href: "#/traps", key: "navTraps", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 20h18L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>' },
@@ -250,6 +252,36 @@
     }
   }
   window.addEventListener("hashchange", route);
+
+  /* ---------- سحب شريط التنقل بالماوس ----------
+     الشريط scrollable أفقيًا بس السكرول بار مخفي — على الديسكتوب (ويندوز)
+     مفيش طريقة توصل لباقي الأقسام غير السحب بالماوس ده */
+  (function initNavDrag() {
+    var nav = document.getElementById("mainNav");
+    if (!nav) return;
+    var down = false, startX = 0, startScroll = 0, moved = false;
+    nav.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      down = true; moved = false;
+      startX = e.clientX; startScroll = nav.scrollLeft;
+      nav.classList.add("dragging");
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      nav.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener("pointerup", function () {
+      if (!down) return;
+      down = false;
+      nav.classList.remove("dragging");
+    });
+    /* بعد سحب فعلي: إلغاء النقرة اللي جت منه (عشان ميتفتحش قسم وهو بيتسحب) */
+    nav.addEventListener("click", function (e) {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+  })();
 
   /* ---------- تصدير النسخ من كتل الكود (تفويض حدث) ---------- */
   document.addEventListener("click", function (e) {
