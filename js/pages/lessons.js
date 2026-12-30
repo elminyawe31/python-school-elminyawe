@@ -134,6 +134,7 @@
         if (STATE.lessonsDone[lid]) delete STATE.lessonsDone[lid];
         else { STATE.lessonsDone[lid] = true; APP.touchStreak(); }
         saveState();
+        root.innerHTML = ""; /* امسح القديم الأول — من غيرها الدرس بيتكرر فوق بعضه */
         window.PAGES.lesson.render(root, seg);
         window.scrollTo(0, 0);
       });
